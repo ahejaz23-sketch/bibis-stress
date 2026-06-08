@@ -1,198 +1,387 @@
-
-
 ```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perspective Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 Stress Perspective Garden 🐝</title>
 
 <style>
+
 body{
-    font-family:Arial,sans-serif;
-    max-width:1000px;
-    margin:30px auto;
-    padding:20px;
-    background:#f4f6f8;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(
+        180deg,
+        #fff9e6,
+        #ffeef7,
+        #eefcf1
+    );
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1{
+    text-align:center;
+    color:#d85b9f;
+}
+
+.subtitle{
+    text-align:center;
+    font-size:18px;
+    margin-bottom:20px;
+}
+
+.decorations{
+    text-align:center;
+    font-size:32px;
+    margin-bottom:10px;
 }
 
 .card{
     background:white;
+    border-radius:20px;
     padding:20px;
-    margin:20px 0;
-    border-radius:12px;
-    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom:25px;
+    border:3px solid #ffd7ea;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
 }
 
-input, textarea{
+label{
+    font-weight:bold;
+}
+
+input[type=text],
+textarea{
     width:100%;
-    padding:10px;
-    margin:8px 0;
+    padding:12px;
+    margin-top:6px;
+    margin-bottom:15px;
+    border-radius:10px;
+    border:1px solid #ddd;
     box-sizing:border-box;
 }
 
 textarea{
-    min-height:80px;
+    min-height:120px;
+}
+
+.slider-value{
+    font-size:22px;
+    font-weight:bold;
+    color:#ff7f50;
+}
+
+input[type=range]{
+    width:100%;
 }
 
 button{
-    padding:10px 15px;
+    padding:12px 18px;
+    border:none;
+    border-radius:10px;
     cursor:pointer;
+    font-size:16px;
 }
 
-.score{
-    font-size:20px;
-    font-weight:bold;
+.save-btn{
+    background:#4CAF50;
+    color:white;
+}
+
+.delete-btn{
+    background:#e74c3c;
+    color:white;
+    margin-top:15px;
+}
+
+.progress{
+    width:100%;
+    height:32px;
+    background:#ffe3ef;
+    border-radius:30px;
+    overflow:hidden;
     margin-top:10px;
 }
+
+.progress-bar{
+    height:100%;
+    background:linear-gradient(
+        90deg,
+        #7ed957,
+        #4CAF50
+    );
+}
+
+.reduction{
+    font-size:22px;
+    font-weight:bold;
+    margin-top:15px;
+}
+
+.message{
+    margin-top:15px;
+    font-weight:bold;
+    color:#3f9f3f;
+    font-size:18px;
+}
+
+.section-title{
+    color:#ff8c42;
+}
+
 </style>
 </head>
+
 <body>
 
-<h1>Perspective Tracker</h1>
-
-<div class="card">
-<h2>Add Situation</h2>
-
-<input id="title" placeholder="What is causing stress?">
-
-<label>Stress Level (1-10)</label>
-<input type="range" id="stress" min="1" max="10" value="5">
-
-<label>Likelihood It Will Happen (1-10)</label>
-<input type="range" id="likelihood" min="1" max="10" value="5">
-
-<textarea id="worst" placeholder="What's the worst realistic outcome?"></textarea>
-
-<textarea id="for" placeholder="Evidence supporting the concern"></textarea>
-
-<textarea id="against" placeholder="Evidence against the concern"></textarea>
-
-<textarea id="action" placeholder="What can we do about it?"></textarea>
-
-<button onclick="addItem()">Add Situation</button>
+<div class="decorations">
+🌸 🐝 🍦 🌼 🧁 🍩 🐝 🌷 🍪 🌸
 </div>
 
-<div id="list"></div>
+<h1>Stress Perspective Garden</h1>
+
+<div class="subtitle">
+Turn worries into plans and perspective 🌸
+</div>
+
+<div class="card">
+
+<h2>New Situation</h2>
+
+<label>🌼 What is causing stress?</label>
+<input type="text" id="title">
+
+<label>😟 Initial Stress Level</label>
+<div class="slider-value">
+<span id="initialValue">5</span>/10
+</div>
+
+<input
+type="range"
+min="1"
+max="10"
+value="5"
+id="initialStress">
+
+<label>🌈 Best Case Scenario</label>
+<textarea id="bestCase"></textarea>
+
+<label>🌧 Worst Realistic Scenario</label>
+<textarea id="worstCase"></textarea>
+
+<label>📚 Research / Facts</label>
+<textarea id="research"></textarea>
+
+<label>🛠 What Can We Do?</label>
+<textarea id="actions"></textarea>
+
+<label>😊 Updated Stress Level</label>
+
+<div class="slider-value">
+<span id="updatedValue">5</span>/10
+</div>
+
+<input
+type="range"
+min="1"
+max="10"
+value="5"
+id="updatedStress">
+
+<button
+class="save-btn"
+onclick="addSituation()">
+🌸 Save Situation
+</button>
+
+</div>
+
+<div id="situations"></div>
 
 <script>
 
-let items = JSON.parse(localStorage.getItem("perspectiveTracker")) || [];
+let situations =
+JSON.parse(localStorage.getItem("stressGarden"))
+|| [];
 
-function save(){
- localStorage.setItem(
-   "perspectiveTracker",
-   JSON.stringify(items)
- );
+const initialSlider =
+document.getElementById("initialStress");
+
+const updatedSlider =
+document.getElementById("updatedStress");
+
+initialSlider.oninput = () => {
+document.getElementById("initialValue")
+.innerText = initialSlider.value;
+};
+
+updatedSlider.oninput = () => {
+document.getElementById("updatedValue")
+.innerText = updatedSlider.value;
+};
+
+function saveData(){
+localStorage.setItem(
+"stressGarden",
+JSON.stringify(situations)
+);
 }
 
-function addItem(){
+function addSituation(){
 
- const title = document.getElementById("title").value.trim();
+const title =
+document.getElementById("title").value;
 
- if(!title) return;
+if(!title) return;
 
- items.push({
-   title,
-   stress: document.getElementById("stress").value,
-   likelihood: document.getElementById("likelihood").value,
-   worst: document.getElementById("worst").value,
-   evidenceFor: document.getElementById("for").value,
-   evidenceAgainst: document.getElementById("against").value,
-   action: document.getElementById("action").value,
-   review:""
- });
+situations.unshift({
 
- save();
- render();
+title:title,
 
- document.querySelectorAll("input, textarea").forEach(el=>{
-   if(el.type==="range"){
-      el.value=5;
-   }else{
-      el.value="";
-   }
- });
+initialStress:
+Number(initialSlider.value),
+
+updatedStress:
+Number(updatedSlider.value),
+
+bestCase:
+document.getElementById("bestCase").value,
+
+worstCase:
+document.getElementById("worstCase").value,
+
+research:
+document.getElementById("research").value,
+
+actions:
+document.getElementById("actions").value
+
+});
+
+saveData();
+render();
+
+document.getElementById("title").value="";
+document.getElementById("bestCase").value="";
+document.getElementById("worstCase").value="";
+document.getElementById("research").value="";
+document.getElementById("actions").value="";
+
+initialSlider.value=5;
+updatedSlider.value=5;
+
+document.getElementById("initialValue")
+.innerText=5;
+
+document.getElementById("updatedValue")
+.innerText=5;
+}
+
+function deleteSituation(index){
+
+if(confirm("Delete this situation?")){
+
+situations.splice(index,1);
+
+saveData();
+
+render();
 
 }
 
-function update(index, field, value){
- items[index][field] = value;
- save();
- render();
-}
-
-function removeItem(index){
- items.splice(index,1);
- save();
- render();
 }
 
 function render(){
 
- const container = document.getElementById("list");
+const container =
+document.getElementById("situations");
 
- container.innerHTML="";
+container.innerHTML="";
 
- items.forEach((item,index)=>{
+situations.forEach((item,index)=>{
 
- const score =
- Math.round(
-   (Number(item.stress) * Number(item.likelihood))/10
- );
+let reduction =
+Math.round(
+((item.initialStress -
+item.updatedStress)
+/ item.initialStress) *100
+);
 
- container.innerHTML += `
- <div class="card">
+if(reduction < 0)
+reduction = 0;
 
- <h2>${item.title}</h2>
+let message = "🌼 Every step helps.";
 
- <label>Stress Level: ${item.stress}</label>
- <input type="range"
- min="1"
- max="10"
- value="${item.stress}"
- oninput="update(${index},'stress',this.value)">
+if(reduction >= 75){
+message =
+"🌸 Amazing! Look how much smaller this worry feels.";
+}
+else if(reduction >= 50){
+message =
+"🐝 Great progress! You've gathered useful perspective.";
+}
+else if(reduction >= 25){
+message =
+"🍦 Nice work! The stress is already reducing.";
+}
 
- <label>Likelihood: ${item.likelihood}</label>
- <input type="range"
- min="1"
- max="10"
- value="${item.likelihood}"
- oninput="update(${index},'likelihood',this.value)">
+container.innerHTML += `
 
- <div class="score">
- Perspective Score: ${score}/10
- </div>
+<div class="card">
 
- <h4>Worst Realistic Outcome</h4>
- <textarea onchange="update(${index},'worst',this.value)">${item.worst}</textarea>
+<h2>${item.title}</h2>
 
- <h4>Evidence Supporting The Concern</h4>
- <textarea onchange="update(${index},'evidenceFor',this.value)">${item.evidenceFor}</textarea>
+<p><strong>😟 Initial Stress:</strong>
+${item.initialStress}/10</p>
 
- <h4>Evidence Against The Concern</h4>
- <textarea onchange="update(${index},'evidenceAgainst',this.value)">${item.evidenceAgainst}</textarea>
+<p><strong>🌈 Best Case Scenario</strong><br>
+${item.bestCase}</p>
 
- <h4>Action Plan</h4>
- <textarea onchange="update(${index},'action',this.value)">${item.action}</textarea>
+<p><strong>🌧 Worst Realistic Scenario</strong><br>
+${item.worstCase}</p>
 
- <h4>Review Notes</h4>
- <textarea onchange="update(${index},'review',this.value)">${item.review || ''}</textarea>
+<p><strong>📚 Research / Facts</strong><br>
+${item.research}</p>
 
- <button onclick="removeItem(${index})">
- Delete
- </button>
+<p><strong>🛠 What Can We Do?</strong><br>
+${item.actions}</p>
 
- </div>
- `;
- });
+<p><strong>😊 Updated Stress:</strong>
+${item.updatedStress}/10</p>
+
+<div class="reduction">
+Stress Reduced By ${reduction}%
+</div>
+
+<div class="progress">
+<div class="progress-bar"
+style="width:${reduction}%">
+</div>
+</div>
+
+<div class="message">
+${message}
+</div>
+
+<button
+class="delete-btn"
+onclick="deleteSituation(${index})">
+Delete
+</button>
+
+</div>
+
+`;
+
+});
 
 }
 
 render();
 
 </script>
+
 </body>
 </html>
 ```
