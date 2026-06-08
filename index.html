@@ -1,0 +1,198 @@
+
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perspective Tracker</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    max-width:1000px;
+    margin:30px auto;
+    padding:20px;
+    background:#f4f6f8;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    box-sizing:border-box;
+}
+
+textarea{
+    min-height:80px;
+}
+
+button{
+    padding:10px 15px;
+    cursor:pointer;
+}
+
+.score{
+    font-size:20px;
+    font-weight:bold;
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<h1>Perspective Tracker</h1>
+
+<div class="card">
+<h2>Add Situation</h2>
+
+<input id="title" placeholder="What is causing stress?">
+
+<label>Stress Level (1-10)</label>
+<input type="range" id="stress" min="1" max="10" value="5">
+
+<label>Likelihood It Will Happen (1-10)</label>
+<input type="range" id="likelihood" min="1" max="10" value="5">
+
+<textarea id="worst" placeholder="What's the worst realistic outcome?"></textarea>
+
+<textarea id="for" placeholder="Evidence supporting the concern"></textarea>
+
+<textarea id="against" placeholder="Evidence against the concern"></textarea>
+
+<textarea id="action" placeholder="What can we do about it?"></textarea>
+
+<button onclick="addItem()">Add Situation</button>
+</div>
+
+<div id="list"></div>
+
+<script>
+
+let items = JSON.parse(localStorage.getItem("perspectiveTracker")) || [];
+
+function save(){
+ localStorage.setItem(
+   "perspectiveTracker",
+   JSON.stringify(items)
+ );
+}
+
+function addItem(){
+
+ const title = document.getElementById("title").value.trim();
+
+ if(!title) return;
+
+ items.push({
+   title,
+   stress: document.getElementById("stress").value,
+   likelihood: document.getElementById("likelihood").value,
+   worst: document.getElementById("worst").value,
+   evidenceFor: document.getElementById("for").value,
+   evidenceAgainst: document.getElementById("against").value,
+   action: document.getElementById("action").value,
+   review:""
+ });
+
+ save();
+ render();
+
+ document.querySelectorAll("input, textarea").forEach(el=>{
+   if(el.type==="range"){
+      el.value=5;
+   }else{
+      el.value="";
+   }
+ });
+
+}
+
+function update(index, field, value){
+ items[index][field] = value;
+ save();
+ render();
+}
+
+function removeItem(index){
+ items.splice(index,1);
+ save();
+ render();
+}
+
+function render(){
+
+ const container = document.getElementById("list");
+
+ container.innerHTML="";
+
+ items.forEach((item,index)=>{
+
+ const score =
+ Math.round(
+   (Number(item.stress) * Number(item.likelihood))/10
+ );
+
+ container.innerHTML += `
+ <div class="card">
+
+ <h2>${item.title}</h2>
+
+ <label>Stress Level: ${item.stress}</label>
+ <input type="range"
+ min="1"
+ max="10"
+ value="${item.stress}"
+ oninput="update(${index},'stress',this.value)">
+
+ <label>Likelihood: ${item.likelihood}</label>
+ <input type="range"
+ min="1"
+ max="10"
+ value="${item.likelihood}"
+ oninput="update(${index},'likelihood',this.value)">
+
+ <div class="score">
+ Perspective Score: ${score}/10
+ </div>
+
+ <h4>Worst Realistic Outcome</h4>
+ <textarea onchange="update(${index},'worst',this.value)">${item.worst}</textarea>
+
+ <h4>Evidence Supporting The Concern</h4>
+ <textarea onchange="update(${index},'evidenceFor',this.value)">${item.evidenceFor}</textarea>
+
+ <h4>Evidence Against The Concern</h4>
+ <textarea onchange="update(${index},'evidenceAgainst',this.value)">${item.evidenceAgainst}</textarea>
+
+ <h4>Action Plan</h4>
+ <textarea onchange="update(${index},'action',this.value)">${item.action}</textarea>
+
+ <h4>Review Notes</h4>
+ <textarea onchange="update(${index},'review',this.value)">${item.review || ''}</textarea>
+
+ <button onclick="removeItem(${index})">
+ Delete
+ </button>
+
+ </div>
+ `;
+ });
+
+}
+
+render();
+
+</script>
+</body>
+</html>
+```
